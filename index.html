@@ -1,0 +1,861 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IIQFC Global Certification Board | Verification System</title>
+    <style>
+        :root {
+            --primary-color: #0b1f38;
+            --secondary-color: #c4a165; 
+            --bg-color: #f4f6f9;
+            --text-main: #1a202c;
+            --text-light: #4a5568;
+            --footer-bg: #071424;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        /* 顶部导航 */
+        header {
+            background-color: #ffffff;
+            padding: 15px 8%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+            position: relative;
+            z-index: 10;
+        }
+
+        .logo-container {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .logo-box {
+            background-color: var(--primary-color);
+            color: white;
+            font-weight: 800;
+            padding: 8px 12px;
+            border-radius: 4px;
+            font-size: 18px;
+            letter-spacing: 1px;
+        }
+
+        .logo-text h2 {
+            margin: 0;
+            font-size: 18px;
+            color: var(--primary-color);
+            font-weight: 700;
+        }
+
+        .logo-text p {
+            margin: 2px 0 0 0;
+            font-size: 10px;
+            color: var(--text-light);
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+        }
+
+        .nav-right {
+            display: flex;
+            align-items: center;
+            gap: 30px;
+        }
+
+        .nav-links a {
+            color: var(--text-light);
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 500;
+            padding: 8px 0;
+            transition: color 0.2s;
+        }
+
+        .nav-links a:hover, .nav-links a.active {
+            color: var(--primary-color);
+            border-bottom: 2px solid var(--secondary-color);
+        }
+
+        .lang-btn {
+            background: none;
+            border: 1px solid #cbd5e1;
+            padding: 6px 12px;
+            font-size: 12px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: 600;
+            color: var(--text-light);
+            transition: all 0.2s;
+        }
+
+        .lang-btn:hover {
+            border-color: var(--primary-color);
+            color: var(--primary-color);
+        }
+
+        /* 核心包围圈 */
+        .main-wrapper {
+            flex: 1;
+            max-width: 1100px;
+            width: 90%;
+            margin: 0 auto;
+            padding: 20px 0 60px 0;
+        }
+
+        /* 面包屑导航 */
+        .breadcrumb {
+            font-size: 13px;
+            color: var(--text-light);
+            margin-bottom: 25px;
+            display: flex;
+            gap: 8px;
+        }
+        .breadcrumb a {
+            color: var(--text-light);
+            text-decoration: none;
+        }
+        .breadcrumb a:hover {
+            color: var(--primary-color);
+        }
+
+        /* 主体面板 */
+        .search-container {
+            background: white;
+            padding: 40px;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.03);
+            margin-bottom: 30px;
+        }
+
+        .search-tip {
+            text-align: center;
+            color: var(--text-light);
+            font-size: 14px;
+            margin-bottom: 25px;
+        }
+
+        /* 官方核验输入框样式调整 */
+        .search-row {
+            display: flex;
+            max-width: 600px;
+            margin: 0 auto;
+            gap: 12px;
+        }
+
+        .input-group {
+            flex: 1;
+            position: relative;
+        }
+        
+        /* 增加一个输入框前缀图标标识，更显专业 */
+        .input-group::before {
+            content: "ID";
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 12px;
+            font-weight: 700;
+            color: #94a3b8;
+            background: #f1f5f9;
+            padding: 4px 8px;
+            border-radius: 4px;
+        }
+
+        input[type="text"] {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 14px 20px 14px 55px; /* 左侧留出前缀的空间 */
+            font-size: 15px;
+            font-family: monospace; /* 编号使用等宽字体更逼真 */
+            letter-spacing: 0.5px;
+            border: 1px solid #e2e8f0;
+            border-radius: 6px;
+            outline: none;
+            background-color: #f8fafc;
+            transition: all 0.3s;
+        }
+
+        input[type="text"]:focus {
+            border-color: var(--primary-color);
+            background-color: #fff;
+            box-shadow: 0 0 0 3px rgba(11, 31, 56, 0.08);
+        }
+
+        .search-btn {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 0 30px;
+            font-size: 15px;
+            font-weight: 600;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+            white-space: nowrap;
+        }
+
+        .search-btn:hover {
+            background-color: #162e4e;
+        }
+
+        /* 静态展示板块（关于/体系） */
+        .info-page-section {
+            display: none;
+            background: white;
+            padding: 40px;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.03);
+            line-height: 1.8;
+        }
+        .info-page-section h3 {
+            color: var(--primary-color);
+            margin-top: 0;
+            border-bottom: 2px solid var(--secondary-color);
+            padding-bottom: 10px;
+            display: inline-block;
+        }
+
+        /* 结果看板 */
+        .result-panel {
+            display: none;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.05);
+            background: white;
+            animation: fadeIn 0.4s ease-out forwards;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .cert-header {
+            background-color: var(--primary-color);
+            color: white;
+            padding: 20px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .cert-header-title {
+            font-size: 18px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .status-verified {
+            background-color: rgba(34, 197, 94, 0.15);
+            color: #4ade80;
+            border: 1px solid rgba(34, 197, 94, 0.3);
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+        }
+
+        .cert-body {
+            padding: 40px;
+            background-image: radial-gradient(#0b1f38 0.5px, transparent 0.5px), radial-gradient(#0b1f38 0.5px, #ffffff 0.5px);
+            background-size: 40px 40px;
+            background-position: 0 0, 20px 20px;
+            background-opacity: 0.01;
+            position: relative;
+        }
+
+        .cert-body::before {
+            content: "IIQFC VERIFIED";
+            position: absolute;
+            font-size: 70px;
+            font-weight: 900;
+            color: rgba(11, 31, 56, 0.02);
+            transform: rotate(-15deg);
+            top: 35%;
+            left: 15%;
+            white-space: nowrap;
+            pointer-events: none;
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 35px 50px;
+            border-bottom: 1px solid #edf2f7;
+            padding-bottom: 35px;
+        }
+
+        .info-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .info-label {
+            font-size: 11px;
+            text-transform: uppercase;
+            color: #718096;
+            letter-spacing: 1px;
+            font-weight: 600;
+        }
+
+        .info-value {
+            font-size: 20px;
+            font-weight: 700;
+            color: #2d3748;
+        }
+
+        .info-value.highlight {
+            color: var(--primary-color);
+            font-size: 24px;
+            border-bottom: 2px solid var(--secondary-color);
+            padding-bottom: 4px;
+            display: inline-block;
+        }
+
+        .cert-footer {
+            padding: 15px 40px;
+            background-color: #f8fafc;
+            display: flex;
+            justify-content: space-between;
+            font-size: 11px;
+            color: #a0aec0;
+        }
+
+        /* 错误提示 */
+        .error-banner {
+            display: none;
+            background-color: #fff5f5;
+            color: #c53030;
+            padding: 15px;
+            border-radius: 6px;
+            border: 1px solid #fed7d7;
+            text-align: center;
+            font-size: 14px;
+            max-width: 600px;
+            margin: 20px auto 0 auto;
+        }
+
+        /* 模拟请求Loading */
+        .loader {
+            display: none;
+            text-align: center;
+            margin: 30px 0;
+        }
+        .spinner {
+            border: 3px solid #e2e8f0;
+            border-top: 3px solid var(--primary-color);
+            border-radius: 50%;
+            width: 28px;
+            height: 28px;
+            animation: spin 0.8s linear infinite;
+            margin: 0 auto 10px auto;
+        }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+        /* 悬浮客服入口 */
+        .helpdesk-widget {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background-color: var(--primary-color);
+            color: white;
+            padding: 12px 20px;
+            border-radius: 30px;
+            box-shadow: 0 4px 16px rgba(0,0,0,0.15);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 13px;
+            font-weight: 600;
+            z-index: 99;
+            transition: transform 0.2s;
+        }
+        .helpdesk-widget:hover {
+            transform: scale(1.05);
+        }
+        .helpdesk-dot {
+            width: 8px;
+            height: 8px;
+            background-color: #4ade80;
+            border-radius: 50%;
+            display: inline-block;
+        }
+
+        /* 合规授权组件 Cookie 横幅 */
+        .cookie-banner {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background-color: rgba(7, 20, 36, 0.96);
+            color: #cbd5e1;
+            padding: 15px 8%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 13px;
+            z-index: 100;
+            box-shadow: 0 -4px 10px rgba(0,0,0,0.1);
+            border-top: 1px solid rgba(255,255,255,0.1);
+        }
+        .cookie-btn {
+            background-color: var(--secondary-color);
+            color: var(--primary-color);
+            border: none;
+            padding: 8px 18px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: 700;
+            font-size: 12px;
+            white-space: nowrap;
+        }
+
+        /* 全局深色页脚 */
+        footer {
+            background-color: var(--footer-bg);
+            color: #94a3b8;
+            padding: 50px 8% 30px 8%;
+            font-size: 13px;
+            border-top: 3px solid var(--secondary-color);
+        }
+        .footer-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr;
+            gap: 40px;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+            padding-bottom: 40px;
+            margin-bottom: 20px;
+        }
+        .footer-brand h4 {
+            color: #fff;
+            margin: 0 0 12px 0;
+            font-size: 16px;
+        }
+        .footer-links h5 {
+            color: #fff;
+            margin: 0 0 15px 0;
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .footer-links ul {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+        .footer-links li {
+            margin-bottom: 10px;
+        }
+        .footer-links a {
+            color: #94a3b8;
+            text-decoration: none;
+            transition: color 0.2s;
+        }
+        .footer-links a:hover {
+            color: #fff;
+        }
+        .footer-bottom {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 12px;
+            color: #64748b;
+        }
+        .social-icons {
+            display: flex;
+            gap: 15px;
+            font-size: 16px;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="logo-container">
+            <div class="logo-box">IIQFC</div>
+            <div class="logo-text">
+                <h2 id="navBrandName">国际量化金融研究与认证委员会</h2>
+                <p>Intl. Inst. of Quantitative Finance & Cert.</p>
+            </div>
+        </div>
+        <div class="nav-right">
+            <nav class="nav-links">
+                <a href="#" id="menuAbout" onclick="showTab('about')">关于我们</a>
+                <a href="#" id="menuCert" onclick="showTab('cert')">认证体系</a>
+                <a href="#" id="menuVerify" class="active" onclick="showTab('verify')">证书查询</a>
+            </nav>
+            <button class="lang-btn" id="langBtn" onclick="toggleLanguage()">EN</button>
+        </div>
+    </header>
+
+    <div class="main-wrapper">
+        
+        <div class="breadcrumb" id="breadcrumbArea">
+            <a href="#" onclick="showTab('verify')">Home</a> &gt; <span id="bcActive">Credential Verification</span>
+        </div>
+
+        <div id="pageAbout" class="info-page-section">
+            <h3 id="aboutTitle">关于委员会 (About IIQFC)</h3>
+            <p id="aboutP1"></p>
+            <p id="aboutP2"></p>
+        </div>
+
+        <div id="pageCert" class="info-page-section">
+            <h3 id="certTitlePage">认证项目级架构 (Program Architecture)</h3>
+            <p id="certP1"></p>
+            <p id="certP2"></p>
+        </div>
+
+        <div id="pageVerify">
+            <div class="search-container">
+                <div class="search-tip" id="searchTip">为保护持证人数据隐私，本系统仅支持通过精确的 16 位证书编号 (Credential ID) 进行资格核验。</div>
+                <div class="search-row">
+                    <div class="input-group">
+                        <input type="text" id="searchInput" placeholder="例: IIQFC-2026-884920" autocomplete="off">
+                    </div>
+                    <button class="search-btn" id="searchBtn" onclick="performSearch()">查询验证</button>
+                </div>
+                <div class="error-banner" id="errorBanner"></div>
+                
+                <div class="loader" id="searchLoader">
+                    <div class="spinner"></div>
+                    <div id="loadText" style="font-size: 13px; color: #718096;">Connecting to global secure ledger...</div>
+                </div>
+            </div>
+
+            <div class="result-panel" id="resultPanel">
+                <div class="cert-header">
+                    <div class="cert-header-title">
+                        <span id="cardTitle">认证资格核验成功</span>
+                    </div>
+                    <div style="display: flex; gap: 15px; align-items: center;">
+                        <div id="oxfordTag" style="font-size: 12px; color: rgba(255,255,255,0.85); border-right: 1px solid rgba(255,255,255,0.2); padding-right: 15px;">
+                            联合牛津大学学术认证
+                        </div>
+                        <div class="status-verified" id="statusBadge">Active / 资质有效</div>
+                    </div>
+                </div>
+                
+                <div class="cert-body">
+                    <div class="info-grid">
+                        <div class="info-group">
+                            <span class="info-label" id="lblDesignation">认证头衔 / Designation</span>
+                            <span class="info-value" id="valDesignation">特许高级量化分析师 (CQFA)</span>
+                        </div>
+                        <div class="info-group">
+                            <span class="info-label" id="lblCertId">证书编号 / Certificate ID</span>
+                            <span class="info-value">IIQFC-2026-884920</span>
+                        </div>
+                        <div class="info-group" style="grid-column: 1 / -1;">
+                            <span class="info-label" id="lblHolder">持证人全名 / Holder Name</span>
+                            <span class="info-value highlight">SU GUANXI</span>
+                        </div>
+                        <div class="info-group">
+                            <span class="info-label" id="lblDate">授予日期 / Issue Date</span>
+                            <span class="info-value">2026-05-15</span>
+                        </div>
+                        <div class="info-group">
+                            <span class="info-label" id="lblSpecial">专业方向 / Specialization</span>
+                            <span class="info-value" id="valSpecial">高频交易与算法架构</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="cert-footer">
+                    <span id="footerSrc">数据来源: IIQFC全球数据中心实时接口</span>
+                    <span id="footerTime">Query Time: --</span>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="helpdesk-widget" onclick="alert('System Notice: Live support is currently offline.')">
+        <span class="helpdesk-dot"></span>
+        <span id="helpdeskText">在线支持 (Online)</span>
+    </div>
+
+    <div class="cookie-banner" id="cookieBanner">
+        <span id="cookieText">本网站使用 Cookie 技术以优化您的浏览体验。继续浏览即视为您同意我们的隐私合规及 Cookie 政策。</span>
+        <button class="cookie-btn" id="cookieBtn" onclick="dismissCookie()">接受并继续</button>
+    </div>
+
+    <footer>
+        <div class="footer-grid">
+            <div class="footer-brand">
+                <h4>IIQFC Global Certification Board</h4>
+                <p id="footDesc">作为全球量化金融标准的引领者，本委员会联合顶尖学府共同维护全球资产管理行业的专业长青与合规伦理。</p>
+                <p style="font-size: 11px; color: #475569;" id="footAddr">英国内政部认证编号：Registry #77391-OXF</p>
+            </div>
+            <div class="footer-links">
+                <h5 id="footTitleLegal">法律与合规</h5>
+                <ul>
+                    <li><a href="#" id="fL1">隐私政策 (Privacy)</a></li>
+                    <li><a href="#" id="fL2">服务条款 (Terms)</a></li>
+                    <li><a href="#" id="fL3">反洗钱合规声明</a></li>
+                </ul>
+            </div>
+            <div class="footer-links">
+                <h5 id="footTitleHub">全球中心</h5>
+                <ul>
+                    <li><a href="#">London Hub (HQ)</a></li>
+                    <li><a href="#">New York Office</a></li>
+                    <li><a href="#">Hong Kong Division</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <span id="footCopyright">© 2026 国际量化金融研究与认证委员会 (IIQFC). 保留所有权利。</span>
+            <div class="social-icons">
+                <span>Linkedln</span> | <span>Bloomberg</span> | <span>Reuters</span>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        let currentLang = 'zh';
+
+        const langData = {
+            zh: {
+                brandName: '国际量化金融研究与认证委员会',
+                menuAbout: '关于我们',
+                menuCert: '认证体系',
+                menuVerify: '证书查询',
+                searchTip: '为保护持证人数据隐私，本系统仅支持通过精确的 16 位证书编号 (Credential ID) 进行资格核验。',
+                searchBtn: '查询验证',
+                loadText: '正在安全连接全球资格分类账数据库...',
+                searchPlaceholder: '例: IIQFC-2026-884920',
+                errorBlank: '查询驳回：请输入有效的证书编号 (Certificate ID)。',
+                errorNotFound: '核验失败：系统未检索到该编号的记录。请核对后重试或联系签发中心。',
+                
+                bcVerify: '首页 > 证书公示 > 资格核验',
+                bcAbout: '首页 > 机构概述 > 官方简介',
+                bcCert: '首页 > 学术标准 > 体系大纲',
+
+                cardTitle: '认证资格核验成功 (Verified)',
+                oxfordTag: ' In Academic Partnership with Oxford University / 联合牛津大学学术认证',
+                statusBadge: '✔ Active / 资质有效',
+                lblDesignation: '认证头衔 / Designation',
+                lblCertId: '证书编号 / Certificate ID',
+                lblHolder: '持证人全名 / Holder Name',
+                lblDate: '授予日期 / Issue Date',
+                lblSpecial: '专业方向 / Specialization',
+                valDesignation: '特许高级量化分析师 (CQFA)',
+                valSpecial: '高频交易与算法架构',
+                footerSrc: '数据来源: IIQFC全球数据中心安全接口',
+
+                helpdeskText: '在线支持 (Online)',
+                cookieText: '本网站使用 Cookie 技术以优化您的浏览体验。继续浏览即视为您同意我们的隐私合规及 Cookie 政策。',
+                cookieBtn: '接受并继续',
+
+                footDesc: '作为全球量化金融标准的引领者，本委员会联合顶尖学府共同维护全球资产管理行业的专业长青与合规伦理。',
+                footTitleLegal: '法律与合规',
+                footTitleHub: '全球中心',
+                fL1: '隐私政策 (Privacy Policy)',
+                fL2: '服务条款 (Terms of Service)',
+                fL3: '合规与反洗钱治理',
+                footCopyright: '© 2026 国际量化金融研究与认证委员会 (IIQFC). 保留所有权利。',
+
+                aboutTitle: '关于委员会 (About IIQFC)',
+                aboutP1: '国际量化金融研究与认证委员会（IIQFC）是全球顶尖的量化金融专业认证机构。委员会致力于在投资银行、量化对冲基金以及风险管理领域树立业界公认的技术和道德标杆。',
+                aboutP2: '作为一所具备极高学术声誉的机构，IIQFC 与英国牛津大学（Oxford University）建立了深度学术合作。通过将牛津前沿的数理金融研究成果与华尔街高频交易实操相结合，本证书在国际各大顶级金融集团中拥有毋庸置疑的含金量。',
+
+                certTitlePage: '认证项目级架构 (Program Architecture)',
+                certP1: '特许高级量化分析师（CQFA）认证体系共包含三大核心阶段：从随机微积分奠基，到机器学习算法资产定价，直至低延迟高频系统架构的落地。',
+                certP2: '本项认证由牛津大学校友基金及全球 expert 专家网络联合评定，旨在筛选并培养能够执掌前沿量化模型的行业领军者。'
+            },
+            en: {
+                brandName: 'Intl. Institute of Quantitative Finance & Certification',
+                menuAbout: 'About Us',
+                menuCert: 'Certifications',
+                menuVerify: 'Verify Status',
+                searchTip: 'To protect holder privacy under GDPR frameworks, verification requires an exact 16-digit Certificate ID.',
+                searchBtn: 'Verify Status',
+                loadText: 'Connecting to global secure ledger database...',
+                searchPlaceholder: 'e.g. IIQFC-2026-884920',
+                errorBlank: 'Query Rejected: Please enter a valid Certificate ID.',
+                errorNotFound: 'Verification Failed: No matching records found for this ID. Please verify or contact the issuer hub.',
+                
+                bcVerify: 'Home > Certifications > Verification System',
+                bcAbout: 'Home > Corporate > Executive Summary',
+                bcCert: 'Home > Academic > Syllabus Overview',
+
+                cardTitle: 'Credential Verified Successfully',
+                oxfordTag: 'In Academic Partnership with Oxford University',
+                statusBadge: '✔ Active & In Good Standing',
+                lblDesignation: 'Designation',
+                lblCertId: 'Certificate ID',
+                lblHolder: 'Holder Name',
+                lblDate: 'Issue Date',
+                lblSpecial: 'Specialization',
+                valDesignation: 'Chartered Quantitative Financial Analyst (CQFA)',
+                valSpecial: 'High-Frequency Trading & Algorithmic Architecture',
+                footerSrc: 'Source: IIQFC Global Data Ledger Secure API',
+
+                helpdeskText: 'Live Support (Online)',
+                cookieText: 'We use cookies to personalize content and analyze our traffic compliant with global data privacy frameworks.',
+                cookieBtn: 'Accept & Continue',
+
+                footDesc: 'As a pioneer in quantitative finance standards, IIQFC works closely with elite institutions to safeguard professional excellence and ethics in asset management.',
+                footTitleLegal: 'Legal & Compliance',
+                footTitleHub: 'Global Hubs',
+                fL1: 'Privacy Policy',
+                fL2: 'Terms of Service',
+                fL3: 'AML & Governance',
+                footCopyright: '© 2026 International Institute of Quantitative Finance & Certification (IIQFC). All Rights Reserved.',
+
+                aboutTitle: 'About the Council',
+                aboutP1: 'The International Institute of Quantitative Finance & Certification (IIQFC) is the premier global authority establishing standards for quantitative investment, algorithmic trading, and complex risk validation.',
+                aboutP2: 'Maintaining a strategic academic partnership with Oxford University, IIQFC integrates unparalleled theoretical mathematics with real-world institutional trading workflows. The credential is recognized as a hallmark of elite technical competence across Wall Street and European financial hubs.',
+
+                certTitlePage: 'Syllabus & Qualification Path',
+                certP1: 'The CQFA curriculum mandates extensive validation across stochastic calculus, machine learning for asset pricing, and distributed execution architectures.',
+                certP2: 'Evaluated by the academic board alongside elite industry expert networks, candidates must demonstrate profound mastery in engineering institutional-grade quantitative terminals.'
+            }
+        };
+
+        function updateStaticContent() {
+            const t = langData[currentLang];
+            document.getElementById('navBrandName').innerText = t.brandName;
+            document.getElementById('menuAbout').innerText = t.menuAbout;
+            document.getElementById('menuCert').innerText = t.menuCert;
+            document.getElementById('menuVerify').innerText = t.menuVerify;
+            document.getElementById('searchTip').innerText = t.searchTip;
+            document.getElementById('searchBtn').innerText = t.searchBtn;
+            document.getElementById('loadText').innerText = t.loadText;
+            document.getElementById('searchInput').placeholder = t.searchPlaceholder;
+
+            document.getElementById('cardTitle').innerText = t.cardTitle;
+            document.getElementById('oxfordTag').innerText = t.oxfordTag;
+            document.getElementById('statusBadge').innerText = t.statusBadge;
+            document.getElementById('lblDesignation').innerText = t.lblDesignation;
+            document.getElementById('lblCertId').innerText = t.lblCertId;
+            document.getElementById('lblHolder').innerText = t.lblHolder;
+            document.getElementById('lblDate').innerText = t.lblDate;
+            document.getElementById('lblSpecial').innerText = t.lblSpecial;
+            document.getElementById('valDesignation').innerText = t.valDesignation;
+            document.getElementById('valSpecial').innerText = t.valSpecial;
+            document.getElementById('footerSrc').innerText = t.footerSrc;
+
+            document.getElementById('helpdeskText').innerText = t.helpdeskText;
+            document.getElementById('cookieText').innerText = t.cookieText;
+            document.getElementById('cookieBtn').innerText = t.cookieBtn;
+
+            document.getElementById('footDesc').innerText = t.footDesc;
+            document.getElementById('footTitleLegal').innerText = t.footTitleLegal;
+            document.getElementById('footTitleHub').innerText = t.footTitleHub;
+            document.getElementById('fL1').innerText = t.fL1;
+            document.getElementById('fL2').innerText = t.fL2;
+            document.getElementById('fL3').innerText = t.fL3;
+            document.getElementById('footCopyright').innerText = t.footCopyright;
+
+            document.getElementById('aboutTitle').innerText = t.aboutTitle;
+            document.getElementById('aboutP1').innerText = t.aboutP1;
+            document.getElementById('aboutP2').innerText = t.aboutP2;
+
+            document.getElementById('certTitlePage').innerText = t.certTitlePage;
+            document.getElementById('certP1').innerText = t.certP1;
+            document.getElementById('certP2').innerText = t.certP2;
+
+            // 动态面包屑
+            const activeTab = document.querySelector('.nav-links a.active').id;
+            updateBreadcrumb(activeTab);
+        }
+
+        function toggleLanguage() {
+            currentLang = currentLang === 'zh' ? 'en' : 'zh';
+            document.getElementById('langBtn').innerText = currentLang === 'zh' ? 'EN' : '中文';
+            updateStaticContent();
+        }
+
+        function updateBreadcrumb(tabId) {
+            const t = langData[currentLang];
+            const activeSpan = document.getElementById('bcActive');
+            if(tabId === 'menuAbout') activeSpan.innerText = currentLang === 'zh' ? '官方简介' : 'Executive Summary';
+            if(tabId === 'menuCert') activeSpan.innerText = currentLang === 'zh' ? '体系大纲' : 'Syllabus Overview';
+            if(tabId === 'menuVerify') activeSpan.innerText = currentLang === 'zh' ? '资格核验' : 'Verification System';
+        }
+
+        function showTab(tabName) {
+            document.querySelectorAll('.nav-links a').forEach(a => a.classList.remove('active'));
+            document.querySelectorAll('.info-page-section, #pageVerify').forEach(sec => sec.style.display = 'none');
+            
+            if(tabName === 'about') {
+                document.getElementById('menuAbout').classList.add('active');
+                document.getElementById('pageAbout').style.display = 'block';
+                updateBreadcrumb('menuAbout');
+            } else if(tabName === 'cert') {
+                document.getElementById('menuCert').classList.add('active');
+                document.getElementById('pageCert').style.display = 'block';
+                updateBreadcrumb('menuCert');
+            } else {
+                document.getElementById('menuVerify').classList.add('active');
+                document.getElementById('pageVerify').style.display = 'block';
+                updateBreadcrumb('menuVerify');
+            }
+        }
+
+        function performSearch() {
+            const query = document.getElementById('searchInput').value.trim().toUpperCase();
+            const loader = document.getElementById('searchLoader');
+            const panel = document.getElementById('resultPanel');
+            const err = document.getElementById('errorBanner');
+
+            panel.style.display = 'none';
+            err.style.display = 'none';
+
+            if(!query) {
+                err.innerText = langData[currentLang].errorBlank;
+                err.style.display = 'block';
+                return;
+            }
+
+            loader.style.display = 'block';
+
+            setTimeout(() => {
+                loader.style.display = 'none';
+                
+                // 核心改动：仅通过证书编号触发成功结果 (考虑到拍摄容错率，输入 884920 或全称均可)
+                if(query === 'IIQFC-2026-884920' || query.includes('884920')) {
+                    const now = new Date();
+                    document.getElementById('footerTime').innerText = 'Query Time: ' + now.toISOString().replace('T', ' ').substring(0, 19) + ' UTC';
+                    panel.style.display = 'block';
+                } else {
+                    err.innerText = langData[currentLang].errorNotFound;
+                    err.style.display = 'block';
+                }
+            }, 1200);
+        }
+
+        function dismissCookie() {
+            document.getElementById('cookieBanner').style.display = 'none';
+        }
+
+        // 初始化页面内容
+        updateStaticContent();
+
+        // 绑定回车键
+        document.getElementById('searchInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') performSearch();
+        });
+    </script>
+</body>
+</html>
